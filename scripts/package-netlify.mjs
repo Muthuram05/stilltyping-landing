@@ -22,11 +22,13 @@ for (const page of publicPages) {
 
 // Netlify uses 302 for temporary redirects (307 is unsupported).
 // Do not use an SPA catch-all: missing public URLs must remain real 404s.
+// And do NOT add `/thing/ /thing 301` rules here: Netlify matches redirects
+// with the trailing slash stripped, so that rule also matches /thing and every
+// page becomes an infinite loop. With thing.html published, Netlify's own
+// Pretty URLs already redirects /thing/ to /thing, which is the way we want.
 const redirects = [
   ...['login', 'signup'].map(path => `/${path} ${portalUrl}/${path} 302!`),
   '/index.html / 301!',
-  // The slash form has been the live URL until now, so keep it reachable.
-  ...publicPages.filter(page => page.path !== '/').map(page => `${page.path}/ ${page.path} 301!`),
   '/404 /404.html 404!',
   '/404.html /404.html 404!',
   '/* /404.html 404',
