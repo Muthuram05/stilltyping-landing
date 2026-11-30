@@ -7,7 +7,7 @@ import { createPreviewServer } from '../scripts/preview.mjs'
 import { renderMetadata } from '../scripts/seo.mjs'
 
 const origin = 'https://stilltyping.in'
-const paths = ['/', '/ai-customer-support', '/website-chatbot', '/appointment-booking', '/privacy']
+const paths = ['/', '/ai-customer-support', '/website-chatbot', '/appointment-booking', '/privacy', '/support']
 let server, base
 before(async () => {
   server = await createPreviewServer()
@@ -101,10 +101,15 @@ test('all public pages are internally discoverable and their local assets exist'
   for (const path of paths) {
     const html = await (await fetch(base + path)).text()
     for (const link of paths.filter(item => item !== path)) assert.ok(html.includes('href="' + link + '"'), path + ' links to ' + link)
-    const assets = [...html.matchAll(/(?:src|href)="(\/(?:assets\/[^"]+|stilltyping\.png))"/g)].map(match => match[1])
+    // Any local file the page points at, so a renamed or missing image fails here
+    // rather than shipping as a broken picture.
+    const assets = [...html.matchAll(/(?:src|srcset|href)="(\/[^"\s,]+\.(?:js|mjs|css|png|jpe?g|webp|avif|svg|ico|woff2?))"/gi)].map(match => match[1])
     for (const asset of new Set(assets)) assert.equal((await fetch(base + asset)).status, 200, asset)
-    const signup = 'href="https://app.stilltyping.in/signup"'
-    assert.ok(html.includes(signup), path + ' preserves signup')
+    // Every page has to offer a way to start. The homepage sends people to the Instagram
+    // product, which is the one that runs; the guide pages still point at the portal
+    // they describe.
+    const start = ['href="https://app.stilltyping.in/signup"', 'href="https://automation.stilltyping.in/"']
+    assert.ok(start.some(link => html.includes(link)), path + ' offers a way to start')
   }
 })
 

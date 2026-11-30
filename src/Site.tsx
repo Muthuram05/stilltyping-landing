@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PrivacyPage } from './PrivacyPage'
+import { SupportPage } from './SupportPage'
 import { LandingPage } from './LandingPage'
 import { PageLink } from './PageLink'
 import { ProductLinks } from './ProductLinks'
@@ -16,7 +17,7 @@ function GuideChrome({ children }: { children: ReactNode }) {
       <PageLink className="nl-button nl-button-small nl-button-glass" to="/signup">Request your workspace<ArrowRight size={14} aria-hidden="true" /></PageLink>
     </div></header>
     {children}
-    <footer className="nl-footer nl-container"><div className="nl-footer-top"><a href="/" className="nl-wordmark">stilltyping</a><nav aria-label="Footer navigation"><a href="/">Home</a><PageLink to="/login">Log in</PageLink><PageLink to="/privacy">Privacy policy</PageLink></nav></div></footer>
+    <footer className="nl-footer nl-container"><div className="nl-footer-top"><a href="/" className="nl-wordmark">stilltyping</a><nav aria-label="Footer navigation"><a href="/">Home</a><PageLink to="/login">Log in</PageLink><a href="/support">Support</a><PageLink to="/privacy">Privacy policy</PageLink></nav></div></footer>
   </div>
 }
 
@@ -41,7 +42,8 @@ function GuidePage({ guide }: { guide: ProductGuide }) {
 export function Site({ pathname }: { pathname: string }) {
   const path = pathname.replace(/\/$/, '') || '/'
   if (path === '/') return <LandingPage />
-  if (path === '/privacy') return <GuideChrome><PrivacyPage /></GuideChrome>
+  if (path === '/privacy') return <PrivacyPage />
+  if (path === '/support') return <SupportPage />
   const guide = guides.find(item => item.path === path)
   if (guide) return <GuidePage guide={guide} />
   return <GuideChrome><main id="main" className="nl-container nl-not-found"><h1>That page isn’t here.</h1><p>Find customer support, website chat, and appointment requests from the stilltyping homepage.</p><a href="/" className="nl-button nl-button-primary">Go to the homepage</a><ProductLinks /></main></GuideChrome>

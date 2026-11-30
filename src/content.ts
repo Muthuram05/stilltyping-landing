@@ -16,8 +16,8 @@ export interface ProductGuide extends PageMetadata {
 
 export const homeMetadata: PageMetadata = {
   path: '/',
-  title: 'AI Customer Support & Website Chatbot | stilltyping',
-  description: 'Give customers an AI assistant that uses your business knowledge. Add website chat, capture enquiries, and create support tickets with stilltyping.',
+  title: 'Auto-reply to Instagram comments and DMs | stilltyping',
+  description: 'stilltyping answers your Instagram comments and direct messages with your own words, the moment a question arrives. Choose the keywords, write the reply, test it before anyone sees it.',
 }
 
 export const guides: ProductGuide[] = [
@@ -153,4 +153,9 @@ export const privacyMetadata = {
   description: 'How Stilltyping collects, uses, protects, and handles requests about business and customer information.',
 }
 
-export const publicPages: PageMetadata[] = [homeMetadata, ...guides, privacyMetadata]
+export const supportMetadata = {
+  path: '/support', label: 'Support', title: 'Support | stilltyping',
+  description: 'Fix the six things that usually go wrong with Instagram comment and message automation, or write to a person at support@stilltyping.in.',
+}
+
+export const publicPages: PageMetadata[] = [homeMetadata, ...guides, privacyMetadata, supportMetadata]

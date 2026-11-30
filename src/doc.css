@@ -1,0 +1,76 @@
+/* The written pages — support and the privacy policy. They sit inside .st-home, so the
+   palette, buttons, header and footer all come from home.css; this file only adds the
+   masthead and the reading column.
+
+   Specificity note, the same one home.css carries: `.st-home a` and
+   `.st-home :is(h1, h2, h3, p, ul, ol, …)` are (0,1,1). Every rule here that sets a
+   colour, margin or padding on one of those elements is written `.st-home .thing p`
+   (0,2,1) so it actually wins. */
+
+/* ---------- masthead ---------- */
+.st-doc-top { padding: 64px 0 76px; }
+.st-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14.5px; color: var(--dim); }
+.st-home .st-crumb a { color: var(--violet-lift); }
+.st-home .st-crumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.st-doc-top h1 { margin-top: 22px; font-size: clamp(38px, 5vw, 62px); letter-spacing: -0.038em; line-height: 1; max-width: 16ch; }
+.st-home .st-doc-lead { margin-top: 22px; max-width: 54ch; font-size: 20px; color: var(--mist); }
+.st-doc-do { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 34px; }
+
+/* ---------- reading column ---------- */
+.st-doc-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 72px; align-items: start; padding: 80px 0 96px; }
+.st-toc { position: sticky; top: 104px; font-size: 15px; }
+.st-toc b { display: block; margin-bottom: 14px; font-family: 'Gabarito', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.st-home .st-toc ol { display: grid; gap: 10px; counter-reset: toc; }
+.st-home .st-toc a { display: block; color: var(--body); line-height: 1.4; border-left: 2px solid var(--line); padding-left: 14px; }
+.st-home .st-toc a:hover { color: var(--ink); border-left-color: var(--violet); }
+
+.st-home .st-prose section { scroll-margin-top: 104px; }
+.st-home .st-prose section + section { margin-top: 44px; }
+.st-prose h2 { font-size: 25px; letter-spacing: -0.025em; }
+.st-home .st-prose p { margin-top: 14px; max-width: 72ch; font-size: 17px; line-height: 1.68; color: var(--body); }
+.st-home .st-prose ul { margin-top: 16px; display: grid; gap: 12px; max-width: 72ch; }
+.st-home .st-prose li { position: relative; padding-left: 24px; font-size: 17px; line-height: 1.6; color: var(--body); }
+.st-prose li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--violet); }
+.st-prose b, .st-prose strong { font-weight: 700; color: var(--ink); }
+.st-home .st-prose a { color: var(--violet-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.st-home .st-prose a:hover { color: var(--ink); }
+.st-home .st-prose address { margin-top: 16px; font-style: normal; font-size: 17px; line-height: 1.7; color: var(--body); }
+.st-prose address b { display: block; }
+.st-updated { display: inline-block; background: var(--haze); color: var(--violet-deep); border-radius: 999px; padding: 6px 15px; font-size: 14px; font-weight: 600; }
+
+/* ---------- support: the things that go wrong ---------- */
+.st-fixes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 50px; }
+.st-fix { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 28px 26px; box-shadow: var(--lift); }
+.st-fix h3 { font-size: 20px; }
+.st-home .st-fix p { margin-top: 10px; font-size: 16.5px; line-height: 1.58; color: var(--body); }
+.st-home .st-fix p + p { margin-top: 10px; }
+.st-ui { display: inline-block; background: var(--night); color: #fff; border-radius: 7px; padding: 1px 9px; font-size: 14.5px; line-height: 1.32; font-weight: 600; white-space: nowrap; }
+
+/* ---------- support: writing in ---------- */
+.st-write { display: grid; grid-template-columns: 1.1fr .9fr; gap: 0; margin-top: 50px; border-radius: 22px; overflow: hidden; box-shadow: var(--lift-lg); }
+.st-write-main { background: var(--night); color: #fff; padding: 44px 42px; }
+.st-write-main h3 { font-size: 26px; letter-spacing: -0.025em; }
+.st-home .st-write-main p { margin-top: 16px; max-width: 42ch; font-size: 17px; line-height: 1.64; color: var(--mist); }
+.st-home .st-write-main .st-btn { margin-top: 28px; }
+.st-write-side { background: var(--haze); padding: 44px 42px; }
+.st-write-side h3 { font-size: 19px; }
+.st-home .st-write-side ol { margin-top: 18px; display: grid; gap: 13px; }
+.st-write-side li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 16.5px; line-height: 1.5; color: var(--body); }
+.st-write-side li i { font-style: normal; font-weight: 700; color: var(--violet-deep); }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1040px) {
+  .st-doc-body { grid-template-columns: 1fr; gap: 40px; padding: 60px 0 76px; }
+  .st-toc { position: static; border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+  .st-home .st-toc ol { grid-template-columns: 1fr 1fr; }
+  .st-fixes, .st-write { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .st-doc-top { padding: 40px 0 54px; }
+  .st-doc-do { gap: 14px; }
+  .st-home .st-doc-do .st-btn { width: 100%; }
+  .st-home .st-toc ol { grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .st-home .st-toc a { font-size: 14px; padding-left: 11px; }
+  .st-fix, .st-write-main, .st-write-side { padding: 26px 22px; }
+  .st-doc-body { padding: 48px 0 60px; }
+}
