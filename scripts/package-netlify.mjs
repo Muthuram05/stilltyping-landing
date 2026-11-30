@@ -8,16 +8,25 @@ await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 await cp(source, output, { recursive: true })
 
-// Netlify uses 302 for temporary redirects (307 is unsupported). Keep its
-// default domain accessible until the custom domain's DNS has been migrated.
+// Netlify's own "Pretty URLs" redirects /support to /support/ whenever support/
+// is a real directory, and it does that BEFORE _redirects is read, so a rewrite
+// rule here cannot win. Publishing support.html instead leaves no directory to
+// redirect, and Netlify serves /support directly — the form the canonical tag,
+// the sitemap and every internal link already use.
+for (const page of publicPages) {
+  if (page.path === '/') continue
+  const dir = new URL('.' + page.path + '/', output)
+  await cp(new URL('index.html', dir), new URL('.' + page.path + '.html', output))
+  await rm(dir, { recursive: true, force: true })
+}
+
+// Netlify uses 302 for temporary redirects (307 is unsupported).
 // Do not use an SPA catch-all: missing public URLs must remain real 404s.
 const redirects = [
   ...['login', 'signup'].map(path => `/${path} ${portalUrl}/${path} 302!`),
   '/index.html / 301!',
-  ...publicPages.filter(page => page.path !== '/').flatMap(page => [
-    `${page.path}/index.html ${page.path} 301!`,
-    `${page.path} ${page.path}/index.html 200`,
-  ]),
+  // The slash form has been the live URL until now, so keep it reachable.
+  ...publicPages.filter(page => page.path !== '/').map(page => `${page.path}/ ${page.path} 301!`),
   '/404 /404.html 404!',
   '/404.html /404.html 404!',
   '/* /404.html 404',
