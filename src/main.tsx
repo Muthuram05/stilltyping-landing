@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
+import { startAnalytics } from './analytics'
 import { Site } from './Site'
 import './reset.css'
+
+startAnalytics()
 
 const root = document.getElementById('root')!
 const app = <StrictMode><Site pathname={window.location.pathname} /></StrictMode>
