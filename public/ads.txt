@@ -1,0 +1,4 @@
+# Authorises Google to sell ad inventory for stilltyping.in and its subdomains.
+# This file alone shows no ads anywhere: ads appear only on pages that carry the
+# AdSense script. It also serves as AdSense's proof that we own the domain.
+google.com, pub-2727945397053298, DIRECT, f08c47fec0942fa0
