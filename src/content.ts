@@ -159,3 +159,11 @@ export const supportMetadata = {
 }
 
 export const publicPages: PageMetadata[] = [homeMetadata, ...guides, privacyMetadata, supportMetadata]
+
+/* Pages that are served but kept out of search and the sitemap. /sign-in starts the
+   app's sign-in: Google first, then Instagram connected to it. */
+export const signInMetadata: PageMetadata = {
+  path: '/sign-in', title: 'Sign in | stilltyping',
+  description: 'Sign in to stilltyping with Google, then connect your Instagram account.',
+}
+export const unlistedPages: PageMetadata[] = [signInMetadata]

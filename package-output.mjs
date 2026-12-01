@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { portalUrl, siteUrl, redirectHosts } from './config.mjs'
-import { publicPages, renderPage } from './.ssr/entry-server.js'
+import { publicPages, unlistedPages, renderPage } from './.ssr/entry-server.js'
 import { escapeHtml, renderMetadata } from './scripts/seo.mjs'
 
 const output = new URL('./.vercel/output/static/', import.meta.url)
@@ -11,7 +11,9 @@ if (!template.includes('<!--seo-head-->') || !template.includes('<div id="root">
   throw new Error('The HTML template is missing a prerendering placeholder.')
 }
 
-for (const pathname of [...publicPages.map(page => page.path), '/404']) {
+// Unlisted pages are rendered and served like any other, but stay out of the sitemap
+// and carry noindex.
+for (const pathname of [...publicPages, ...unlistedPages].map(page => page.path).concat('/404')) {
   const page = renderPage(pathname)
   const html = template
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeHtml(page.title) + '</title>')
@@ -41,6 +43,10 @@ const config = {
     ...publicPages.filter(page => page.path !== '/').flatMap(page => [
       { src: page.path + '/(?:index\\.html)?', status: 308, headers: { Location: page.path } },
       { src: page.path, dest: page.path + '/index.html' },
+    ]),
+    ...unlistedPages.flatMap(page => [
+      { src: page.path + '/(?:index\\.html)?', status: 308, headers: { Location: page.path } },
+      { src: page.path, dest: page.path + '/index.html', headers: { 'X-Robots-Tag': 'noindex' } },
     ]),
     { src: '/404(?:\\.html)?', dest: '/404.html', status: 404, headers: { 'X-Robots-Tag': 'noindex' } },
     { handle: 'filesystem' },

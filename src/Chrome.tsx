@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { guides } from './content'
+import { Icon, MetaLogo } from './icons'
 import './home.css'
 import './doc.css'
 
@@ -16,13 +17,25 @@ export function Wordmark({ className = 'st-word' }: { className?: string }) {
   )
 }
 
+/* A floating pill. On small screens the links fold into a menu built on <details>, so
+   it opens without JavaScript too. */
 export function SiteHeader({ navLabel, children }: { navLabel: string; children: ReactNode }) {
   return (
     <header className="st-head">
       <div className="st-wrap st-head-in">
         <Wordmark />
-        <nav aria-label={navLabel}>{children}</nav>
-        <a className="st-btn st-btn-sm" href={APP_URL}>Connect your Instagram</a>
+        <nav className="st-head-nav" aria-label={navLabel}>{children}</nav>
+        <div className="st-head-end">
+          <a className="st-head-login" href="/sign-in">Log in</a>
+          <a className="st-btn st-btn-sm" href={APP_URL}>Start free</a>
+          <details className="st-menu">
+            <summary aria-label="Menu"><Icon name="menu" size={22} /></summary>
+            <nav className="st-menu-panel" aria-label={`${navLabel} (menu)`}>
+              {children}
+              <a href="/sign-in">Log in</a>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   )
@@ -31,10 +44,27 @@ export function SiteHeader({ navLabel, children }: { navLabel: string; children:
 export function SiteFooter() {
   return (
     <footer className="st-foot">
-      <div className="st-wrap">
-        <Wordmark />
-        <nav aria-label="Footer">
-          <a href={APP_URL}>Log in</a>
+      <div className="st-wrap st-foot-in">
+        <div className="st-foot-brand">
+          <Wordmark />
+          <p>Instagram comment and DM replies, in English, Tamil, Hindi, Malayalam, Kannada and Telugu. Free.</p>
+          <p className="st-foot-meta"><MetaLogo height={13} /> Verified business · Official Instagram API</p>
+        </div>
+        <nav aria-label="Product">
+          <b>Product</b>
+          <a href="/#how">How it works</a>
+          <a href="/#languages">Languages</a>
+          <a href="/#free">Free plan</a>
+          <a href="/#questions">Questions</a>
+        </nav>
+        <nav aria-label="Coming next">
+          <b>Coming next</b>
+          {guides.map(guide => <a key={guide.path} href={guide.path}>{guide.label}</a>)}
+          <a href="/#next">MCP support</a>
+        </nav>
+        <nav aria-label="Help">
+          <b>Help</b>
+          <a href="/sign-in">Log in</a>
           <a href="/support">Support</a>
           <a href="/privacy">Privacy policy</a>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -62,9 +92,8 @@ function RelatedGuides() {
   )
 }
 
-/* The shell the written pages share: the same dark header as the homepage, a night
-   masthead so a document still opens with the product's own weight, then a reading
-   column on white. */
+/* The shell the written pages share: the homepage's header, a soft lavender masthead,
+   then a reading column. */
 export function DocPage(
   { label, title, lead, actions, children }:
   { label: string; title: string; lead: string; actions?: ReactNode; children: ReactNode },

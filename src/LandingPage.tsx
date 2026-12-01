@@ -1,328 +1,381 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { APP_URL, SiteFooter, SiteHeader } from './Chrome'
 import { guides } from './content'
+import { HeroDemo } from './HeroDemo'
+import { Icon, MetaLogo, type IconName } from './icons'
+import './home-page.css'
 
-/* Two screens, because the product spans two of them: the comment lands on the post,
-   the answer arrives in Direct. Both account names are on screen so it is clear who is
-   writing to whom. The only motion on the page lives here. */
-function Stage() {
-  return (
-    <figure className="st-stage">
-      {/* The LCP element: eager, sized, and never lazy-loaded. */}
-      <img
-        className="st-shot"
-        src="/hero-phones.webp"
-        width={1122}
-        height={1402}
-        decoding="async"
-        alt={
-          'An Instagram post from your.shop in Coimbatore, where priya.r has commented ' +
-          '\u201cprice?\u201d, beside the direct message she gets two seconds later: ' +
-          '\u201cHi @priya.r! It\u2019s Rs.1,290 including delivery. Full range here ' +
-          'yourshop.in/new\u201d \u2014 and her answer, \u201cperfect, send me the link ' +
-          'for the blue one\u201d.'
-        }
-      />
-      <figcaption>
-        Only <b>priya.r</b> hears back &mdash; she used your keyword. The other two comments are left for you.
-      </figcaption>
-    </figure>
-  )
-}
+/* The homepage. Light, lavender-led, one idea per section, every section built on the
+   same grid and card. Every claim here is checked against ca-backend and ca-frontend;
+   examples are labelled as examples. Keep it that way when the product changes. */
 
-function useSeenOnce() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [state, setState] = useState<'' | 'js' | 'seen'>('')
+const LANGS = [
+  { word: 'price', name: 'English', native: 'English', cls: 'st-l-en' },
+  { word: 'விலை', name: 'Tamil', native: 'தமிழ்', cls: 'st-l-ta' },
+  { word: 'कीमत', name: 'Hindi', native: 'हिन्दी', cls: 'st-l-hi' },
+  { word: 'വില', name: 'Malayalam', native: 'മലയാളം', cls: 'st-l-ml' },
+  { word: 'ಬೆಲೆ', name: 'Kannada', native: 'ಕನ್ನಡ', cls: 'st-l-kn' },
+  { word: 'ధర', name: 'Telugu', native: 'తెలుగు', cls: 'st-l-te' },
+]
+
+/* Sections and card groups rise in once, as they come into view, the way the rest of
+   the page is introduced. Server HTML shows everything; only with JavaScript, and only
+   without reduced motion, does anything start hidden. */
+function useReveal() {
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    setState('js')
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries[0].isIntersecting) {
-          setState('seen')
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.35 },
-    )
-    observer.observe(node)
+    const root = document.querySelector<HTMLElement>('.hp')
+    if (!root || !('IntersectionObserver' in window)) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const items = [...root.querySelectorAll<HTMLElement>('[data-reveal]')]
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-in')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' })
+    root.classList.add('is-js')
+    items.forEach(item => observer.observe(item))
     return () => observer.disconnect()
   }, [])
-  return [ref, state] as const
 }
 
-/* The automation form, drawn. It mirrors the real one field for field. */
-function RuleCard() {
-  return (
-    <aside className="st-build" aria-label="Building an automation">
-      <div className="st-build-head">New automation</div>
-      <div className="st-build-body">
-        <label>1. Where should this listen?</label>
-        <div className="st-select">Comments on your reels and posts</div>
+/* What people type, in all six languages: the strip that runs under the hero. */
+const TICKER = [
+  { text: 'price?', cls: '' }, { text: 'விலை என்ன?', cls: 'st-l-ta' }, { text: 'LINK pls', cls: '' },
+  { text: 'कीमत क्या है?', cls: 'st-l-hi' }, { text: 'how much', cls: '' }, { text: 'വില എത്ര?', cls: 'st-l-ml' },
+  { text: 'details', cls: '' }, { text: 'ಬೆಲೆ ಎಷ್ಟು?', cls: 'st-l-kn' }, { text: 'cost?', cls: '' },
+  { text: 'ధర ఎంత?', cls: 'st-l-te' }, { text: 'size chart', cls: '' }, { text: 'delivery?', cls: '' },
+]
 
-        <label>2. When someone comments…</label>
-        <div className="st-select">a comment containing any of these words</div>
-
-        <label>Keywords</label>
-        <div className="st-chipline">
-          <span>price</span><span>how much</span><span>cost</span><span className="st-tamil">விலை</span>
-        </div>
-
-        <label>3. Send them this DM</label>
-        <div className="st-textarea">
-          Hi {'{username}'}! It&rsquo;s ₹1,290 including delivery. Full range here 👉 yourshop.in/new
-        </div>
-
-        <div className="st-preview">
-          <span>Preview, as @priya.r sees it</span>
-          <p>Hi @priya.r! It&rsquo;s ₹1,290 including delivery. Full range here 👉 yourshop.in/new</p>
-        </div>
-
-        <div className="st-build-go">Create automation</div>
-      </div>
-    </aside>
-  )
+function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="hp-eyebrow">{children}</p>
 }
 
-const coldNight = [
+/* ---------- the night, twice ---------- */
+
+const cold = [
   ['11:40 pm', 'Someone comments “price?” under your reel.'],
   ['11:41 pm', 'You are asleep. They keep scrolling.'],
   ['9:10 am', 'You find it with your morning coffee.'],
   ['9:12 am', 'You answer a question that is nine hours old.'],
 ]
-
-const warmNight = [
+const warm = [
   ['11:40 pm', 'Someone comments “price?” under your reel.'],
-  ['11:40 pm', 'They get your price in a direct message.'],
+  ['11:40 pm', 'Your price lands in their DMs, in your words.'],
   ['11:41 pm', 'They reply “send me the link”.'],
   ['9:10 am', 'You read a conversation that already started.'],
 ]
 
-const beats = [
-  {
-    out: false,
-    title: 'Someone comments “link” under your reel',
-    body: 'It arrives like any other comment, while you are with a customer or asleep.',
-  },
-  {
-    out: true,
-    title: 'stilltyping sends them a direct message',
-    body: 'The message you wrote, with their @handle in it. Your reel keeps the comment; they get the answer in their inbox.',
-  },
-  {
-    out: false,
-    title: (
-      <>
-        Someone messages <span className="st-tamil">விலை என்ன?</span>
-      </>
-    ),
-    body: 'Keywords work the same in Tamil and Hindi as they do in English. Capital letters, punctuation and emoji are ignored.',
-  },
-  {
-    out: true,
-    title: 'They get your price, in your words',
-    body: 'Every reply is logged, so you can see what went out and what did not.',
-  },
-  {
-    out: false,
-    title: 'Someone asks something you have not set up',
-    body: 'Nothing is sent. It stays in your inbox, waiting for you — which is where an unusual question belongs.',
-  },
+/* ---------- match types ---------- */
+
+const matchTypes: { icon: IconName; name: string; words: string[]; yes: string; no: string }[] = [
+  { icon: 'comment', name: 'Contains any of these', words: ['price', 'how much', 'விலை'], yes: '“so how much is it?”', no: '“pricey!”' },
+  { icon: 'key', name: 'Exactly one of these', words: ['link'], yes: '“link”', no: '“where is the link for the blue one”' },
+  { icon: 'zap', name: 'Every comment', words: [], yes: 'everyone on the reel you pick', no: '' },
 ]
 
-const canDo = [
-  'Answer comments on every reel, or on one you choose',
-  'Answer direct messages in your inbox',
-  'Match keywords three ways, or reply to everything',
-  'Reply publicly under the comment as well, if you want that',
-  'Show every reply it sent, and every one that failed',
-  'Let you try a rule on a made-up message before it goes live',
+/* ---------- the log ---------- */
+
+const activity = [
+  { time: '11:40 pm', user: 'priya.r', said: 'price?', rule: 'Price', ok: true },
+  { time: '11:52 pm', user: 'kavi.makes', said: 'விலை என்ன?', rule: 'Price · Tamil', ok: true, cls: 'st-l-ta' },
+  { time: '12:31 am', user: 'meera_designs', said: 'LINK pls', rule: 'New drop link', ok: true },
+  { time: '1:07 am', user: 'arun_93', said: 'link', rule: 'New drop link', ok: false },
+  { time: '2:15 am', user: 'nila.home', said: 'ಬೆಲೆ ಎಷ್ಟು?', rule: 'Price · Kannada', ok: true, cls: 'st-l-kn' },
 ]
 
-const cannotDo = [
-  'Message anyone who has not contacted you first',
-  'Post to your feed or your stories',
-  'Confirm an order, take a payment or check your stock',
-  'Reply to a comment more than 7 days old, or a message more than 24 hours old — those are Instagram’s limits, not ours',
+/* ---------- scope ---------- */
+
+const does: { icon: IconName; text: string }[] = [
+  { icon: 'comment', text: 'Reply to comments on every reel and post, or on one you choose' },
+  { icon: 'message', text: 'Reply to direct messages, in the same thread' },
+  { icon: 'key', text: 'Match keywords three ways, or reply to everything' },
+  { icon: 'globe', text: 'Post a public reply under the comment too, if you want one' },
+  { icon: 'list', text: 'Show every reply it sent, and every one that failed' },
+  { icon: 'flask', text: 'Test a rule on a made-up comment before it goes live' },
+]
+const leavesOut = [
+  'A flow builder, AI credits or anything else to learn',
+  'Messaging anyone who hasn’t contacted you first',
+  'Posting to your feed or your stories',
+  'Taking orders or payments, or checking your stock',
+  'WhatsApp and Messenger: it does Instagram, properly',
 ]
 
-const matchTypes = [
-  {
-    name: 'Contains any of these',
-    words: ['price', 'how much', 'cost'],
-    yes: '“so how much is it?” gets your price',
-    no: '“pricey!” is left alone',
-  },
-  {
-    name: 'Exactly one of these',
-    words: ['link'],
-    yes: '“link” gets the link',
-    no: '“where is the link for the blue one” waits for you',
-  },
-  {
-    name: 'Anything at all',
-    words: ['every comment'],
-    yes: 'everyone on one reel gets the same reply',
-    no: 'nothing is skipped — use it for a giveaway',
-  },
+/* ---------- free plan ---------- */
+
+const plan = [
+  '1,500 replies a month, and a busy reel keeps going to 2,000',
+  '5 automations switched on at a time (paused ones don’t count)',
+  '1 Instagram account',
+  'Comments and DMs, with public replies',
+  'All six languages',
+  'The tester and the activity log',
+  '+500 replies a month for you and each shop you invite',
 ]
 
-const faqs = [
-  {
-    q: 'Is this allowed by Instagram?',
-    a: 'Yes. It runs on Meta’s official API, and Meta reviewed the app before approving it. It replies only to people who contacted you first — it never starts a conversation.',
-  },
-  {
-    q: 'Will it answer everyone who comments?',
-    a: 'Only the comments and messages that match the words you chose. Everything else is left in your inbox for you, untouched.',
-  },
-  {
-    q: 'What if I would rather answer one myself?',
-    a: 'Pause a single automation, or switch them all off. stilltyping only adds replies — it never hides, moves or deletes anything in your inbox.',
-  },
-  {
-    q: 'Which accounts does it work with?',
-    a: 'Instagram Business and Creator accounts. A personal account cannot use the messaging API at all, so you would switch it over in Instagram first.',
-  },
-  {
-    q: 'What happens to my data?',
-    a: 'Your access token is encrypted before it is stored. Deleting your account removes your automations and your history, and you can do that yourself from the dashboard at any time.',
-  },
+/* Free plans as each company published them, checked on 1 December 2026. */
+const compare = [
+  { name: 'stilltyping', free: '1,500 replies a month', us: true },
+  { name: 'LinkDM', free: '1,000 DMs a month' },
+  { name: 'CreatorFlow', free: '500 DMs a month' },
+  { name: 'ManyChat', free: '25 contacts in total' },
 ]
 
-/* The guide pages carry search-engine descriptions; these are written for reading. */
+/* ---------- coming next ---------- */
+
+const nextIcons: Record<string, IconName> = {
+  '/ai-customer-support': 'bot',
+  '/website-chatbot': 'browser',
+  '/appointment-booking': 'calendar',
+}
 const nextUp: Record<string, string> = {
   '/ai-customer-support': 'Answers written from what your business knows, not only the words you set.',
   '/website-chatbot': 'The same answers on your own website, not only on Instagram.',
   '/appointment-booking': 'Turn a conversation into a booking request your team confirms.',
 }
 
+/* ---------- questions ---------- */
 
-/* Four facts, not four claims. Every one of these can be checked. */
-const proof: [string, string][] = [
-  ['Instagram’s official API', 'Not a browser bot quietly logging in as you.'],
-  ['Reviewed by Meta', 'Checked and approved before it was allowed to go live.'],
-  ['Seconds, not hours', 'The reply arrives while they are still on your reel.'],
-  ['Tamil, Hindi, English', 'Your keywords match the same way in all three.'],
+const faqs: { q: string; a: ReactNode }[] = [
+  {
+    q: 'Is it really free?',
+    a: 'Yes. The free plan has every feature: 1,500 replies a month, 5 automations switched on at a time, and one Instagram account. There is no card to enter and no trial that runs out.',
+  },
+  {
+    q: 'What happens if a reel takes off and I pass 1,500?',
+    a: 'Nothing goes quiet. Only replies actually delivered count, the dashboard warns you at 80%, and replies keep going until 2,000 that month. The count starts again on the 1st.',
+  },
+  {
+    q: 'Can I get more replies for free?',
+    a: 'Yes. Invite another shop with your link from the dashboard. Once it sends its first real reply, you both get +500 replies a month, for as long as it stays connected, up to +2,000.',
+  },
+  {
+    q: 'Is this allowed by Instagram?',
+    a: 'Yes. stilltyping runs on Meta’s official Instagram API, and is built by a Meta-verified business. It only replies to people who commented or messaged you first. It never starts a conversation.',
+  },
+  {
+    q: 'Which languages does it understand?',
+    a: 'English, Tamil, Hindi, Malayalam, Kannada and Telugu. Write your keywords in any of them. Capital letters, punctuation and emoji are ignored, and the reply is whatever you write.',
+  },
+  {
+    q: 'How is this different from ManyChat?',
+    a: 'ManyChat is a full chatbot builder, with flows, AI and several channels, priced by the contacts you reach. stilltyping does one job: it answers Instagram comments and DMs by keyword. Four fields to set up, and it’s free.',
+  },
+  {
+    q: 'Will it answer everyone who comments?',
+    a: 'Only the comments and messages that match the words you chose. Everything else stays in your inbox for you, untouched.',
+  },
+  {
+    q: 'What if I would rather answer one myself?',
+    a: 'Pause a single automation, or switch them all off. stilltyping only adds replies. It never hides, moves or deletes anything in your inbox.',
+  },
+  {
+    q: 'Which accounts does it work with?',
+    a: 'Instagram Business and Creator accounts. A personal account can’t use Instagram’s messaging API, so switch it over in the Instagram app first. It takes a minute and is free.',
+  },
+  {
+    q: 'What is MCP support?',
+    a: 'MCP is the standard way AI assistants connect to other tools. When it ships, you will be able to create, pause and check your automations by asking an assistant that supports MCP. It is not available yet.',
+  },
+  {
+    q: 'What happens to my data?',
+    a: 'Your access token is encrypted before it is stored, and the activity log keeps 90 days. You can delete your account from the dashboard at any time, which removes your automations and your history.',
+  },
 ]
 
-function WhySection() {
-  const [ref, state] = useSeenOnce()
-  return (
-    <section className="st-section" id="why" aria-labelledby="why-title">
-      <div className="st-wrap">
-        <h2 className="st-h2" id="why-title">The same night, twice</h2>
-        <p className="st-lede">
-          You cannot sit on your phone all evening, and questions do not wait until you are
-          free. This is the whole difference an automatic reply makes.
-        </p>
-        <div className={`st-vs st-vs-${state}`} ref={ref}>
-          <article className="st-vs-card">
-            <h3>On your own</h3>
-            <ol>
-              {coldNight.map(([time, line]) => (
-                <li key={time + line}><b>{time}</b><span>{line}</span></li>
-              ))}
-            </ol>
-            <div className="st-meter" aria-hidden="true"><span className="st-meter-cold" /></div>
-            <small>One reply, nine hours later</small>
-          </article>
-          <article className="st-vs-card st-vs-warm">
-            <h3>With stilltyping</h3>
-            <ol>
-              {warmNight.map(([time, line]) => (
-                <li key={time + line}><b>{time}</b><span>{line}</span></li>
-              ))}
-            </ol>
-            <div className="st-meter" aria-hidden="true"><span className="st-meter-warm" /></div>
-            <small>A conversation already waiting for you</small>
-          </article>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 export function LandingPage() {
+  useReveal()
   return (
-    <div className="st-home">
+    <div className="st-home hp">
       <a className="st-skip" href="#main">Skip to content</a>
 
       <SiteHeader navLabel="Sections">
-        <a href="#why">Why it matters</a>
         <a href="#how">How it works</a>
-        <a href="#questions">Questions</a>
+        <a href="#languages">Languages</a>
+        <a href="#free">Free plan</a>
+        <a href="#next">MCP <span className="st-soon">Soon</span></a>
+        <a href="#questions">FAQ</a>
       </SiteHeader>
 
       <main id="main">
-        <div className="st-night">
-        <section className="st-wrap st-hero">
-          <div className="st-hero-copy">
-            <div className="st-badge"><b>Meta reviewed</b> Official Instagram API</div>
-            <h1>
-              Someone asked your price at 11:40 pm.
-              <em>They already have an answer.</em>
-            </h1>
-            <p>
-              stilltyping watches your Instagram comments and messages, and replies in your own
-              words the moment a question arrives — not the next morning.
-            </p>
-            <div className="st-hero-do">
-              <a className="st-btn" href={APP_URL}>Connect your Instagram</a>
-              <a className="st-btn st-btn-ghost" href="#why">See why it matters</a>
+        {/* ---------- hero ---------- */}
+        <section className="hp-hero" aria-labelledby="hero-title">
+          <div className="st-wrap hp-hero-in">
+            <div className="hp-hero-copy">
+              <ul className="hp-badges" aria-label="Trust">
+                <li className="hp-badge-meta st-ig-ring"><MetaLogo height={14} /><span>Verified business</span></li>
+                <li><Icon name="shield" size={16} /><span>Official Instagram API</span></li>
+                <li className="hp-badge-soon"><Icon name="plug" size={16} /><span>MCP support</span><em>Coming soon</em></li>
+              </ul>
+              <h1 id="hero-title">
+                Someone asked your price at 11:40 pm. <span className="hp-mark">They already have <span className="hp-brush">an answer.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="hp-brush-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#bca5ff" /><stop offset=".6" stopColor="#9b82ff" /><stop offset="1" stopColor="#f0a9c8" /></linearGradient></defs><path d="M5 16 C 70 6, 150 5, 295 12" /></svg></span></span>
+              </h1>
+              <p className="hp-hero-sub">
+                stilltyping replies to your Instagram comments and DMs in your own words, the moment a
+                question lands. In English, <span className="st-l-ta">தமிழ்</span>, <span className="st-l-hi">हिन्दी</span>, <span className="st-l-ml">മലയാളം</span>, <span className="st-l-kn">ಕನ್ನಡ</span> and <span className="st-l-te">తెలుగు</span>.
+              </p>
+              <div className="hp-hero-do">
+                <a className="st-btn" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+                <a className="st-btn st-btn-ghost" href="#how">See how it works</a>
+              </div>
+              <ul className="hp-hero-facts">
+                <li><Icon name="check" size={16} /> 1,500 replies a month, free</li>
+                <li><Icon name="card" size={16} /> No card</li>
+                <li><Icon name="clock" size={16} /> Live in about two minutes</li>
+              </ul>
             </div>
-            <small>Set up your first reply in about two minutes. Switch it off whenever you like.</small>
+            <HeroDemo />
           </div>
-          <Stage />
+          <div className="hp-ticker" aria-hidden="true">
+            <div className="hp-ticker-track">
+              {[...TICKER, ...TICKER].map((item, index) => (
+                <span key={index} className={item.cls}><Icon name="check" size={14} />{item.text}</span>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <ul className="st-wrap st-proof">
-          {proof.map(([title, line]) => (
-            <li key={title}><b>{title}</b><span>{line}</span></li>
-          ))}
-        </ul>
-        </div>
+        {/* ---------- three reasons ---------- */}
+        <section className="hp-band" aria-label="Why stilltyping">
+          <div className="st-wrap hp-cards3" data-reveal="stagger">
+            <article className="hp-card">
+              <div className="hp-visual hp-visual-free">
+                <span className="hp-free-big">₹0</span>
+                <span className="hp-pill-dark">No card</span>
+              </div>
+              <Eyebrow>Free</Eyebrow>
+              <h3>Free. Not a trial.</h3>
+              <p>1,500 replies a month, every feature, no clock running down to a payment screen.</p>
+              <a className="hp-link" href="#free">See the free plan <Icon name="arrow" size={16} /></a>
+            </article>
+            <article className="hp-card">
+              <div className="hp-visual hp-visual-steps">
+                <span><i>01</i>Connect</span><span><i>02</i>Keywords</span><span><i>03</i>Reply</span>
+              </div>
+              <Eyebrow>Setup</Eyebrow>
+              <h3>Four fields, then it runs</h3>
+              <p>No flow builder. Choose where it listens, the words, and what it sends. Test it, switch it on.</p>
+              <a className="hp-link" href="#how">How it works <Icon name="arrow" size={16} /></a>
+            </article>
+            <article className="hp-card">
+              <div className="hp-visual hp-visual-trust">
+                <span className="hp-meta-chip"><MetaLogo height={13} /></span><span>Verified business · Instagram API · Encrypted tokens</span>
+              </div>
+              <Eyebrow>Trust</Eyebrow>
+              <h3>The official Meta path</h3>
+              <p>Instagram Login and Meta’s own API. It only answers people who wrote to you first.</p>
+              <a className="hp-link" href="#questions">Is it allowed? <Icon name="arrow" size={16} /></a>
+            </article>
+          </div>
+        </section>
 
-        <WhySection />
-
-        <section className="st-band" id="how" aria-labelledby="how-title">
+        {/* ---------- the same night, twice ---------- */}
+        <section className="hp-sec" id="why" aria-labelledby="why-title">
           <div className="st-wrap">
-          <h2 className="st-h2" id="how-title">A morning of messages, handled before you wake up</h2>
-          <p className="st-lede">
-            You decide which words matter and what the reply says. stilltyping does the rest, and
-            stays out of the way when a question is not one of yours.
-          </p>
-          <div className="st-how">
-          <ol className="st-thread">
-            {beats.map((beat, i) => (
-              <li className={`st-beat${beat.out ? ' st-beat-out' : ''}`} key={i}>
-                <h3>{beat.title}</h3>
-                <p>{beat.body}</p>
+            <div className="hp-head" data-reveal="">
+              <h2 id="why-title">The same night, twice</h2>
+              <p>You can’t sit on your phone all evening, and questions don’t wait until you are free. Here is the whole difference an automatic reply makes.</p>
+            </div>
+            <div className="hp-nights" data-reveal="stagger">
+              <div className="hp-night">
+                <div className="hp-night-top"><span className="hp-ico hp-ico-grey"><Icon name="clock" /></span><h3>On your own</h3><em>9 h 32 min to reply</em></div>
+                <ol>{cold.map(([time, line]) => <li key={time + line}><time>{time}</time><span>{line}</span></li>)}</ol>
+              </div>
+              <div className="hp-night hp-night-warm">
+                <div className="hp-night-top"><span className="hp-ico"><Icon name="zap" /></span><h3>With stilltyping</h3><em>Under a minute</em></div>
+                <ol>{warm.map(([time, line]) => <li key={time + line}><time>{time}</time><span>{line}</span></li>)}</ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- how it works ---------- */}
+        <section className="hp-sec hp-tint" id="how" aria-labelledby="how-title">
+          <div className="st-wrap">
+            <div className="hp-head" data-reveal="">
+              <h2 id="how-title">Four steps from connect to reply</h2>
+              <p>Connect with Instagram Login, choose where it listens and the words that matter, write the reply. stilltyping stays out of the way when a question isn’t one of yours.</p>
+            </div>
+            <ol className="hp-steps" data-reveal="stagger">
+              <li className="hp-step">
+                <div className="hp-step-top"><span>01</span><small>Where it listens</small></div>
+                <div className="hp-mini">
+                  <div className="hp-seg"><span>Comments</span><span>DMs</span><span className="on">Both</span></div>
+                  <div className="hp-mini-row"><Icon name="instagram" size={16} /> All reels and posts</div>
+                </div>
+                <h3>Connect Instagram</h3>
+                <p>A Business or Creator account. Pick one reel, or let it listen on all of them.</p>
               </li>
-            ))}
-          </ol>
-          <RuleCard />
-          </div>
+              <li className="hp-step">
+                <div className="hp-step-top"><span>02</span><small>Which words</small></div>
+                <div className="hp-mini">
+                  <div className="hp-chips"><span>price</span><span>how much</span><span className="st-l-ta">விலை</span><span className="st-l-hi">कीमत</span></div>
+                </div>
+                <h3>Choose the words</h3>
+                <p>As many as you like, in any of the six languages, all in one box.</p>
+              </li>
+              <li className="hp-step">
+                <div className="hp-step-top"><span>03</span><small>What it sends</small></div>
+                <div className="hp-mini">
+                  <p className="hp-mini-bub">Hi @priya.r! It’s ₹1,290 including delivery 👉 yourshop.in/new</p>
+                </div>
+                <h3>Write the reply</h3>
+                <p>The DM you would have typed. {'{username}'} becomes their handle. Add a public reply if you want one.</p>
+              </li>
+              <li className="hp-step">
+                <div className="hp-step-top"><span>04</span><small>Test it first</small></div>
+                <div className="hp-mini">
+                  <div className="hp-mini-test"><span>so how much is it?</span><b><Icon name="check" size={14} /> Would send</b></div>
+                </div>
+                <h3>Test, then switch on</h3>
+                <p>Type a made-up comment and see exactly what would be sent, before anyone sees it.</p>
+              </li>
+            </ol>
           </div>
         </section>
 
-        <section className="st-section" id="rules" aria-labelledby="rules-title">
+        {/* ---------- languages ---------- */}
+        <section className="hp-sec hp-dark" id="languages" aria-labelledby="lang-title">
           <div className="st-wrap">
-            <h2 className="st-h2" id="rules-title">Three ways to decide when it replies</h2>
-            <p className="st-lede">
-              Set the words once. The same three choices work on comments and on direct messages.
-            </p>
-            <div className="st-rules">
+            <div className="hp-head" data-reveal="">
+              <h2 id="lang-title">Six languages. Your keywords match in all of them.</h2>
+              <p>Capital letters, punctuation and emoji are ignored, and a keyword matches as a whole word. So “link” answers “LINK pls!”, but never “linkedin”.</p>
+            </div>
+            <ul className="hp-langs" data-reveal="stagger">
+              {LANGS.map(lang => (
+                <li key={lang.name}>
+                  <span className={`hp-word ${lang.cls}`}>{lang.word}</span>
+                  <span className="hp-lang"><b>{lang.name}</b><span className={lang.cls}>{lang.native}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ---------- match types ---------- */}
+        <section className="hp-sec hp-tint" id="rules" aria-labelledby="rules-title">
+          <div className="st-wrap">
+            <div className="hp-head" data-reveal="">
+              <h2 id="rules-title">Three ways to decide when it replies</h2>
+              <p>Set the words once. The same three choices work on comments and on DMs.</p>
+            </div>
+            <div className="hp-cards3" data-reveal="stagger">
               {matchTypes.map(type => (
-                <article className="st-rule" key={type.name}>
+                <article className="hp-card hp-match" key={type.name}>
+                  <span className="hp-ico"><Icon name={type.icon} /></span>
                   <h3>{type.name}</h3>
-                  <div className="st-chipline">
-                    {type.words.map(word => <span key={word}>{word}</span>)}
+                  <div className="hp-chips">
+                    {type.words.length
+                      ? type.words.map(word => <span key={word} className={/[஀-௿]/.test(word) ? 'st-l-ta' : undefined}>{word}</span>)
+                      : <span className="hp-chip-plain">No words needed</span>}
                   </div>
-                  <ul>
-                    <li className="st-yes"><i aria-hidden="true">✓</i><span>{type.yes}</span></li>
-                    <li className="st-nope"><i aria-hidden="true">✕</i><span>{type.no}</span></li>
+                  <ul className="hp-yesno">
+                    <li className="yes"><Icon name="check" size={16} /> Replies to {type.yes}</li>
+                    {type.no
+                      ? <li className="no"><Icon name="x" size={16} /> Leaves alone {type.no}</li>
+                      : <li className="no"><Icon name="x" size={16} /> Skips nobody on that reel, made for giveaways</li>}
                   </ul>
                 </article>
               ))}
@@ -330,41 +383,135 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="st-limits" id="limits" aria-labelledby="limits-title">
-          <div className="st-wrap">
-          <h2 className="st-h2" id="limits-title">What it will do, and what it will not</h2>
-          <p className="st-lede">
-            A short list on purpose. It answers questions you have already planned for, and leaves
-            everything else exactly where it is.
-          </p>
-          <div className="st-cols">
-            <div>
-              <h3>It will</h3>
-              <ul>
-                {canDo.map(item => (
-                  <li key={item}><span className="st-tick" aria-hidden="true">✓</span><span>{item}</span></li>
-                ))}
+        {/* ---------- the log ---------- */}
+        <section className="hp-sec" id="log" aria-labelledby="log-title">
+          <div className="st-wrap hp-split">
+            <div className="hp-head hp-head-left" data-reveal="">
+              <h2 id="log-title">Every reply it sent, in one log</h2>
+              <p>See what went out overnight and what failed. Pause, edit or delete any automation from the same screen.</p>
+              <ul className="hp-ticks">
+                <li><span className="hp-ico hp-ico-sm"><Icon name="list" size={16} /></span>Activity refreshes every 30 seconds</li>
+                <li><span className="hp-ico hp-ico-sm"><Icon name="pause" size={16} /></span>Pause one automation, or all of them</li>
+                <li><span className="hp-ico hp-ico-sm"><Icon name="lock" size={16} /></span>Each person gets one reply per comment, never a flood</li>
               </ul>
             </div>
-            <div>
-              <h3>It will not</h3>
-              <ul>
-                {cannotDo.map(item => (
-                  <li key={item}><span className="st-no" aria-hidden="true">—</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
+            <figure className="hp-browser" data-reveal="" aria-label="Example of the stilltyping dashboard">
+              <div className="hp-browser-bar" aria-hidden="true">
+                <i /><i /><i /><span>automation.stilltyping.in</span><em>Example data</em><b className="hp-live"><i />Live</b>
+              </div>
+              <div className="hp-browser-body">
+                <dl className="hp-stats">
+                  <div><dt>DMs sent</dt><dd>1,284</dd></div>
+                  <div><dt>Last 7 days</dt><dd>212</dd></div>
+                  <div><dt>Failed, 7 days</dt><dd className="bad">3</dd></div>
+                  <div><dt>Active</dt><dd>4</dd></div>
+                </dl>
+                <h3>Recent activity</h3>
+                <ul className="hp-activity" data-reveal="stagger">
+                  {activity.map(row => (
+                    <li key={row.time + row.user}>
+                      <time>{row.time}</time>
+                      <span className="who">@{row.user}</span>
+                      <span className={`said ${row.cls ?? ''}`}>“{row.said}”</span>
+                      <span className="rule">{row.rule}</span>
+                      <span className={row.ok ? 'hp-status' : 'hp-status bad'}>{row.ok ? 'Sent' : 'Failed'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </figure>
           </div>
         </section>
 
-        <section className="st-band" id="questions" aria-labelledby="q-title">
+        {/* ---------- scope ---------- */}
+        <section className="hp-sec hp-tint" id="scope" aria-labelledby="scope-title">
           <div className="st-wrap">
-            <h2 className="st-h2" id="q-title">The questions people actually ask</h2>
-            <div className="st-faq">
+            <div className="hp-head" data-reveal="">
+              <h2 id="scope-title">Only what you need. Nothing to learn.</h2>
+              <p>Essential, and easy to set up. Not too much, not too little.</p>
+            </div>
+            <div className="hp-scope" data-reveal="stagger">
+              <div className="hp-card">
+                <Eyebrow>It does</Eyebrow>
+                <ul className="hp-does">
+                  {does.map(item => <li key={item.text}><span className="hp-ico hp-ico-sm"><Icon name={item.icon} size={16} /></span>{item.text}</li>)}
+                </ul>
+              </div>
+              <div className="hp-card hp-card-quiet">
+                <Eyebrow>It leaves out</Eyebrow>
+                <ul className="hp-leaves">
+                  {leavesOut.map(item => <li key={item}><Icon name="x" size={16} />{item}</li>)}
+                </ul>
+                <p className="hp-fine">Instagram’s own rules apply: a comment can be answered for 7 days, and a DM within 24 hours.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- free plan ---------- */}
+        <section className="hp-sec" id="free" aria-labelledby="free-title">
+          <div className="st-wrap hp-split hp-split-top">
+            <div className="hp-head hp-head-left" data-reveal="">
+              <h2 id="free-title">Free. Not a trial.</h2>
+              <p>Every feature is in the free plan. No card, and no clock running down to a payment screen.</p>
+              <div className="hp-compare" role="table" aria-label="Free plans compared">
+                <div className="hp-compare-row hp-compare-head" role="row"><span role="columnheader">Tool</span><span role="columnheader">Free plan includes</span></div>
+                {compare.map(row => (
+                  <div className={row.us ? 'hp-compare-row us' : 'hp-compare-row'} role="row" key={row.name}>
+                    <span role="cell">{row.name}</span><span role="cell">{row.free}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="hp-fine">Other tools’ free plans as each company published them on 1 December 2026.</p>
+            </div>
+            <div className="hp-plan" data-reveal="">
+              <div className="hp-plan-top">
+                <div><b>Free plan</b><small>For one shop, one account</small></div>
+                <p><span>₹0</span>/month</p>
+              </div>
+              <ul>{plan.map(item => <li key={item}><Icon name="check" size={17} />{item}</li>)}</ul>
+              <a className="st-btn" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+              <small>Only delivered replies count. The count resets on the 1st of each month, India time.</small>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- coming next ---------- */}
+        <section className="hp-sec hp-tint" id="next" aria-labelledby="next-title">
+          <div className="st-wrap">
+            <div className="hp-head" data-reveal="">
+              <h2 id="next-title">Coming next to stilltyping</h2>
+              <p>Answering by keyword is the first step. These are the parts we are building now.</p>
+            </div>
+            <div className="hp-next" data-reveal="stagger">
+              <article className="hp-card hp-next-mcp">
+                <div className="hp-next-top"><span className="hp-ico"><Icon name="plug" /></span><span className="st-soon">Coming soon</span></div>
+                <h3>MCP support</h3>
+                <p>Create, pause and check your automations by asking an AI assistant that supports MCP.</p>
+              </article>
+              {guides.map(guide => (
+                <a className="hp-card hp-next-link" key={guide.path} href={guide.path}>
+                  <div className="hp-next-top"><span className="hp-ico"><Icon name={nextIcons[guide.path] ?? 'sparkle'} /></span><span className="st-soon">Soon</span></div>
+                  <h3>{guide.label}</h3>
+                  <p>{nextUp[guide.path] ?? guide.description}</p>
+                  <span className="hp-link">Read more <Icon name="arrow" size={16} /></span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- questions ---------- */}
+        <section className="hp-sec hp-dark" id="questions" aria-labelledby="q-title">
+          <div className="st-wrap hp-qa">
+            <div className="hp-head hp-head-left" data-reveal="">
+              <h2 id="q-title">Quick answers</h2>
+              <p>Something else? <a href="/support">Visit support</a> or write to us. A person reads it.</p>
+            </div>
+            <div className="hp-faq" data-reveal="stagger">
               {faqs.map(item => (
                 <details key={item.q}>
-                  <summary>{item.q}</summary>
+                  <summary>{item.q}<span aria-hidden="true" /></summary>
                   <p>{item.a}</p>
                 </details>
               ))}
@@ -372,33 +519,22 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="st-end" aria-labelledby="end-title">
+        {/* ---------- close ---------- */}
+        <section className="hp-close-wrap" aria-labelledby="end-title">
           <div className="st-wrap">
-            <h2 id="end-title">Set up your first reply in about two minutes</h2>
-            <p>
-              Log in with Instagram, choose the words that matter, write the message you would have
-              typed yourself. You can test it before anyone sees it.
-            </p>
-            <a className="st-btn" href={APP_URL}>Connect your Instagram</a>
-            <small>
-              Built on Instagram&rsquo;s official API and reviewed by Meta. Your access token is
-              encrypted, and deleting your account removes everything we hold.
-            </small>
-          </div>
-        </section>
-
-        <section className="st-wrap st-next" aria-labelledby="next-title">
-          <h2 className="st-h2" id="next-title">Where stilltyping is going</h2>
-          <p className="st-lede">
-            Answering by keyword is the first step. These are the parts we are building next.
-          </p>
-          <div className="st-next-list">
-            {guides.map(guide => (
-              <a key={guide.path} href={guide.path}>
-                <strong>{guide.label}</strong>
-                <span>{nextUp[guide.path] ?? guide.description}</span>
-              </a>
-            ))}
+            <div className="hp-close" data-reveal="">
+              <h2 id="end-title">Your next 11:40 pm question <em>deserves an answer.</em></h2>
+              <p>Connect Instagram, choose the words that matter, write the reply you would have typed. Test it before anyone sees it.</p>
+              <div className="hp-hero-do">
+                <a className="st-btn st-btn-light" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+                <a className="st-btn st-btn-outline-light" href="/sign-in">Log in</a>
+              </div>
+              <ul className="hp-close-facts">
+                <li className="st-ig-ring"><MetaLogo height={12} /> Verified business</li>
+                <li><Icon name="shield" size={16} /> Official Instagram API</li>
+                <li><Icon name="lock" size={16} /> Encrypted access token</li>
+              </ul>
+            </div>
           </div>
         </section>
       </main>

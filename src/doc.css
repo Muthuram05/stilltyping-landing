@@ -19,7 +19,7 @@
 /* ---------- reading column ---------- */
 .st-doc-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 72px; align-items: start; padding: 80px 0 96px; }
 .st-toc { position: sticky; top: 104px; font-size: 15px; }
-.st-toc b { display: block; margin-bottom: 14px; font-family: 'Gabarito', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.st-toc b { display: block; margin-bottom: 14px; font-family: var(--font-text); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
 .st-home .st-toc ol { display: grid; gap: 10px; counter-reset: toc; }
 .st-home .st-toc a { display: block; color: var(--body); line-height: 1.4; border-left: 2px solid var(--line); padding-left: 14px; }
 .st-home .st-toc a:hover { color: var(--ink); border-left-color: var(--violet); }
