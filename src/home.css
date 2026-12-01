@@ -110,8 +110,6 @@
 .st-home .st-head-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; color: #3a3a3a; transition: background .16s ease, color .16s ease; }
 .st-home .st-head-nav a:hover { background: #f3f0ec; color: var(--ink); }
 .st-head-end { display: flex; align-items: center; gap: 8px; }
-.st-home .st-head-login { padding: 8px 14px; font-size: 15px; font-weight: 600; color: #3a3a3a; border-radius: 999px; transition: background .16s ease; }
-.st-home .st-head-login:hover { background: #f3f0ec; }
 
 .st-menu { display: none; position: relative; }
 .st-menu summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; list-style: none; }
@@ -177,7 +175,7 @@
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1080px) {
-  .st-head-nav, .st-home .st-head-login { display: none; }
+  .st-head-nav { display: none; }
   .st-menu { display: block; }
   .st-next-list { grid-template-columns: 1fr; }
   .st-foot-in { grid-template-columns: 1fr 1fr; }

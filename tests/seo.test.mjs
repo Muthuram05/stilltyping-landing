@@ -105,10 +105,9 @@ test('all public pages are internally discoverable and their local assets exist'
     // rather than shipping as a broken picture.
     const assets = [...html.matchAll(/(?:src|srcset|href)="(\/[^"\s,]+\.(?:js|mjs|css|png|jpe?g|webp|avif|svg|ico|woff2?))"/gi)].map(match => match[1])
     for (const asset of new Set(assets)) assert.equal((await fetch(base + asset)).status, 200, asset)
-    // Every page has to offer a way to start. The homepage sends people to the Instagram
-    // product, which is the one that runs; the guide pages still point at the portal
-    // they describe.
-    const start = ['href="https://app.stilltyping.in/signup"', 'href="https://automation.stilltyping.in/"']
+    // Every page has to offer a way to start. /sign-in (in the header) is the way into the
+    // Instagram product; the guide pages also point at the portal they describe.
+    const start = ['href="/sign-in"', 'href="https://app.stilltyping.in/signup"', 'href="https://automation.stilltyping.in/"']
     assert.ok(start.some(link => html.includes(link)), path + ' offers a way to start')
   }
 })
