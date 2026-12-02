@@ -4,7 +4,7 @@ Standalone React + TypeScript + Vite project for the public stilltyping website.
 All source, styles, assets and build configuration live here; this project does
 not depend on the business portal source directory.
 
-Netlify deployment: https://stilltyping-landing.netlify.app/
+Hosted on Cloudflare Pages.
 
 Canonical domain: https://stilltyping.in/.
 
@@ -48,20 +48,22 @@ The production preview is available at http://127.0.0.1:5176/.
 - `package-output.mjs`: prerendered HTML, sitemap, robots and Vercel routing
 - `scripts/preview.mjs`: local preview of the generated Vercel route order
 
-## Deploy to Netlify through GitHub
+## Deploy to Cloudflare Pages through GitHub
 
-Connect `admin-stilltyping/stilltyping-landing` to the Stilltyping Netlify team
-(`admin-stilltyping`) and use `main` as the production branch. Deploy from GitHub;
-do not upload build archives manually. The root `netlify.toml` configures:
+Connect `admin-stilltyping/stilltyping-landing` to Cloudflare Pages and use
+`main` as the production branch. Deploy from GitHub; do not upload build
+archives manually. Pages project settings:
 
-- Build command: `npm run build:netlify`
-- Publish directory: `dist`
-- Node version: `22.12.0`
-- Domains: `stilltyping.in` and `www.stilltyping.in`, with the apex primary
+- Build command: `npm run build:cloudflare`
+- Build output directory: `dist`
+- Environment variable: `NODE_VERSION` = `22.12.0`
+- Domains: `stilltyping.in` (primary) and `www.stilltyping.in`, with `www`
+  redirected to the apex by a Cloudflare redirect rule
 
-Run `npm ci`, `npm run build:netlify`, and `npm test` before publishing changes.
-The build contains prerendered public pages, assets, `_redirects`, and `_headers`.
-Netlify deploy previews and branch deployments are marked `noindex`.
+Run `npm ci`, `npm run build:cloudflare`, and `npm test` before publishing changes.
+The build contains prerendered public pages (`/support` is published as
+`support.html` so Cloudflare serves it without a trailing slash), assets,
+`_redirects`, and `_headers`. Preview branches are marked `noindex`.
 Production retains the `https://stilltyping.in` canonical domain.
 
 `/privacy` is served directly by this project and lists `support@stilltyping.in`.
@@ -69,18 +71,16 @@ Production retains the `https://stilltyping.in` canonical domain.
 portal and API are separate deployments; publishing this landing page does not
 restore an unavailable API.
 
-GoDaddy is the registrar. Preserve MX, SPF, DKIM, DMARC, autodiscovery,
-domain-connect, Google verification, and CAA records when changing DNS providers
-or Netlify teams. The old manual projects in Muthuram05's team were deleted on
-2026-10-10 at the owner's request. The DNS zone was retained to preserve email;
-its ownership must be handled when adding domains in the Stilltyping team.
+GoDaddy is the registrar and Cloudflare hosts DNS. Preserve MX, SPF, DKIM,
+DMARC, autodiscovery, domain-connect, Google verification, and CAA records when
+changing DNS records. The old Netlify projects have been deleted.
 
 ## Existing Vercel integration
 
 The repository also has a Vercel integration under `admin-stilltyping`.
-Vercel builds are separate from Netlify deployments. The source still supports
-`npm run build` for the Vercel artifact and local HTTP tests, but the production
-Netlify project must use `npm run build:netlify`.
+Vercel builds are separate from the Cloudflare deployment. The source still
+supports `npm run build` for the Vercel artifact and local HTTP tests, but the
+production Cloudflare Pages project must use `npm run build:cloudflare`.
 
 ## SEO and public pages
 
