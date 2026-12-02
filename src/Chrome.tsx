@@ -26,13 +26,12 @@ export function SiteHeader({ navLabel, children }: { navLabel: string; children:
         <Wordmark />
         <nav className="st-head-nav" aria-label={navLabel}>{children}</nav>
         <div className="st-head-end">
-          <a className="st-head-login" href="/sign-in">Log in</a>
-          <a className="st-btn st-btn-sm" href={APP_URL}>Start free</a>
+          {/* One way in: /sign-in signs people in, and makes the account for new ones. */}
+          <a className="st-btn st-btn-sm" href="/sign-in">Sign in</a>
           <details className="st-menu">
             <summary aria-label="Menu"><Icon name="menu" size={22} /></summary>
             <nav className="st-menu-panel" aria-label={`${navLabel} (menu)`}>
               {children}
-              <a href="/sign-in">Log in</a>
             </nav>
           </details>
         </div>

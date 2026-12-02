@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { APP_URL, SiteFooter, SiteHeader } from './Chrome'
+import { SiteFooter, SiteHeader } from './Chrome'
 import { guides } from './content'
 import { HeroDemo } from './HeroDemo'
 import { Icon, MetaLogo, type IconName } from './icons'
@@ -217,7 +217,7 @@ export function LandingPage() {
                 question lands. In English, <span className="st-l-ta">தமிழ்</span>, <span className="st-l-hi">हिन्दी</span>, <span className="st-l-ml">മലയാളം</span>, <span className="st-l-kn">ಕನ್ನಡ</span> and <span className="st-l-te">తెలుగు</span>.
               </p>
               <div className="hp-hero-do">
-                <a className="st-btn" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+                <a className="st-btn" href="/sign-in">Start free <Icon name="arrow" size={18} /></a>
                 <a className="st-btn st-btn-ghost" href="#how">See how it works</a>
               </div>
               <ul className="hp-hero-facts">
@@ -470,7 +470,7 @@ export function LandingPage() {
                 <p><span>₹0</span>/month</p>
               </div>
               <ul>{plan.map(item => <li key={item}><Icon name="check" size={17} />{item}</li>)}</ul>
-              <a className="st-btn" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+              <a className="st-btn" href="/sign-in">Start free <Icon name="arrow" size={18} /></a>
               <small>Only delivered replies count. The count resets on the 1st of each month, India time.</small>
             </div>
           </div>
@@ -526,7 +526,7 @@ export function LandingPage() {
               <h2 id="end-title">Your next 11:40 pm question <em>deserves an answer.</em></h2>
               <p>Connect Instagram, choose the words that matter, write the reply you would have typed. Test it before anyone sees it.</p>
               <div className="hp-hero-do">
-                <a className="st-btn st-btn-light" href={APP_URL}>Start free <Icon name="arrow" size={18} /></a>
+                <a className="st-btn st-btn-light" href="/sign-in">Start free <Icon name="arrow" size={18} /></a>
                 <a className="st-btn st-btn-outline-light" href="/sign-in">Log in</a>
               </div>
               <ul className="hp-close-facts">
