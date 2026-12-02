@@ -81,10 +81,16 @@ const SECTIONS: Section[] = [
             <b>The replies we send for you</b> — what was sent, to whom, when, and whether
             Instagram accepted it.
           </li>
+          <li>
+            <b>Comments removed by spam control</b> — if you switch it on, which comments were
+            hidden or deleted and why. To spot the same comment posted twice, we keep the
+            commenter&rsquo;s identifier and a fingerprint of the comment&rsquo;s text for two days.
+          </li>
         </ul>
         <p>
           Your access token is encrypted before it is stored, and is used only to read
-          those comments and messages and to send the replies you configured. We do not
+          those comments and messages, to send the replies you configured, and to hide or
+          delete comments on your posts when you have switched on spam control for them. We do not
           post to your feed or your stories, we do not message anyone who has not
           contacted you first, and we do not use Instagram data for advertising or share
           it with any advertising network.
@@ -230,7 +236,7 @@ export function PrivacyPage() {
       label="Privacy policy"
       title="Privacy policy"
       lead="What we collect, why we hold it, who else ever sees it, and how to make us delete all of it."
-      actions={<span className="st-updated">Last updated 30 November 2026</span>}
+      actions={<span className="st-updated">Last updated 2 December 2026</span>}
     >
       <section className="st-wrap st-doc-body" aria-label="Privacy policy">
         <nav className="st-toc" aria-label="On this page">

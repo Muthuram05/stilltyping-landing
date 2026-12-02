@@ -94,6 +94,7 @@ const does: { icon: IconName; text: string }[] = [
   { icon: 'key', text: 'Match keywords three ways, or reply to everything' },
   { icon: 'globe', text: 'Post a public reply under the comment too, if you want one' },
   { icon: 'shield', text: 'Send each person a DM once, with a cooldown and words or accounts it never answers' },
+  { icon: 'x', text: 'Hide or delete spam comments: your words, links and phone numbers, tag spam, repeats' },
   { icon: 'flask', text: 'Try a comment before it goes live, and see when two automations want the same one' },
   { icon: 'list', text: 'Show every reply it sent, held back or failed, and why' },
 ]
@@ -114,7 +115,7 @@ const plan = [
   '1 Instagram account',
   'Comments, DMs, story replies and mentions, with public replies',
   'All six languages',
-  'Spam control, Try it, overlap warnings and the activity log',
+  'Spam control and spam-comment hiding, Try it, overlap warnings and the activity log',
   '+500 replies a month for you and each shop you invite',
 ]
 
@@ -169,6 +170,10 @@ const faqs: { q: string; a: ReactNode }[] = [
   {
     q: 'Will it answer everyone who comments?',
     a: 'Only the comments and messages that match the words you chose. Everything else stays in your inbox for you, untouched. And someone who comments “link” ten times gets one DM, not ten.',
+  },
+  {
+    q: 'Can it hide spam comments?',
+    a: 'Yes, if you switch it on. It can hide or delete new comments on your posts that contain words you choose (in all six languages), links or phone numbers, tag three or more accounts, repeat the same comment, or come from accounts you’ve blocked. Hiding is the default: the commenter still sees their comment, nobody else does, and you can undo it in Activity. Removed comments never get a DM. It doesn’t touch comments that were already there, or comments on ads.',
   },
   {
     q: 'Can it reply when someone likes my post?',
