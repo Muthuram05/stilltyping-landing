@@ -94,7 +94,7 @@ const does: { icon: IconName; text: string }[] = [
   { icon: 'key', text: 'Match keywords three ways, or reply to everything' },
   { icon: 'globe', text: 'Post a public reply under the comment too, if you want one' },
   { icon: 'shield', text: 'Send each person a DM once, with a cooldown and words or accounts it never answers' },
-  { icon: 'x', text: 'Hide or delete spam comments: your words, links and phone numbers, tag spam, repeats' },
+  { icon: 'x', text: 'Hide or delete spam comments on every reel or just one: your words, links, tag spam, repeats' },
   { icon: 'flask', text: 'Try a comment before it goes live, and see when two automations want the same one' },
   { icon: 'list', text: 'Show every reply it sent, held back or failed, and why' },
 ]
@@ -111,7 +111,7 @@ const leavesOut = [
 
 const plan = [
   '1,500 replies a month, and a busy reel keeps going to 2,000',
-  '5 automations switched on at a time (paused ones don’t count)',
+  'Unlimited automations',
   '1 Instagram account',
   'Comments, DMs, story replies and mentions, with public replies',
   'All six languages',
@@ -145,7 +145,7 @@ const nextUp: Record<string, string> = {
 const faqs: { q: string; a: ReactNode }[] = [
   {
     q: 'Is it really free?',
-    a: 'Yes. The free plan has every feature: 1,500 replies a month, 5 automations switched on at a time, and one Instagram account. There is no card to enter and no trial that runs out.',
+    a: 'Yes. The free plan has every feature: 1,500 replies a month, unlimited automations, and one Instagram account. There is no card to enter and no trial that runs out.',
   },
   {
     q: 'What happens if a reel takes off and I pass 1,500?',
@@ -173,7 +173,7 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'Can it hide spam comments?',
-    a: 'Yes, if you switch it on. It can hide or delete new comments on your posts that contain words you choose (in all six languages), links or phone numbers, tag three or more accounts, repeat the same comment, or come from accounts you’ve blocked. Hiding is the default: the commenter still sees their comment, nobody else does, and you can undo it in Activity. Removed comments never get a DM. It doesn’t touch comments that were already there, or comments on ads.',
+    a: 'Yes, with a spam filter. Like an auto-reply, a filter covers every reel or just one, so a reel that draws spam can be stricter than the rest. It hides or deletes new comments that contain words you choose (in all six languages), links or phone numbers, tag three or more accounts, repeat the same comment, or come from accounts you’ve blocked. Hiding is the default: the commenter still sees their comment, nobody else does, and you can undo it in Activity. Removed comments never get a DM. It doesn’t touch comments that were already there, or comments on ads.',
   },
   {
     q: 'Can it reply when someone likes my post?',
