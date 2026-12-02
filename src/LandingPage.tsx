@@ -90,15 +90,18 @@ const activity = [
 const does: { icon: IconName; text: string }[] = [
   { icon: 'comment', text: 'Reply to comments on every reel and post, or on one you choose' },
   { icon: 'message', text: 'Reply to direct messages, in the same thread' },
+  { icon: 'camera', text: 'Answer replies to your stories, and thank people who mention you in theirs' },
   { icon: 'key', text: 'Match keywords three ways, or reply to everything' },
   { icon: 'globe', text: 'Post a public reply under the comment too, if you want one' },
-  { icon: 'list', text: 'Show every reply it sent, and every one that failed' },
-  { icon: 'flask', text: 'Test a rule on a made-up comment before it goes live' },
+  { icon: 'shield', text: 'Send each person a DM once, with a cooldown and words or accounts it never answers' },
+  { icon: 'flask', text: 'Try a comment before it goes live, and see when two automations want the same one' },
+  { icon: 'list', text: 'Show every reply it sent, held back or failed, and why' },
 ]
 const leavesOut = [
   'A flow builder, AI credits or anything else to learn',
   'Messaging anyone who hasn’t contacted you first',
   'Posting to your feed or your stories',
+  'Replying to likes: Instagram doesn’t tell apps when someone likes a post',
   'Taking orders or payments, or checking your stock',
   'WhatsApp and Messenger: it does Instagram, properly',
 ]
@@ -161,11 +164,15 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'How is this different from ManyChat?',
-    a: 'ManyChat is a full chatbot builder, with flows, AI and several channels, priced by the contacts you reach. stilltyping does one job: it answers Instagram comments and DMs by keyword. Four fields to set up, and it’s free.',
+    a: 'ManyChat is a full chatbot builder, with flows, AI and several channels, priced by the contacts you reach. stilltyping does one job: it answers Instagram comments, DMs and story replies by keyword. A few short steps to set up, and it’s free.',
   },
   {
     q: 'Will it answer everyone who comments?',
-    a: 'Only the comments and messages that match the words you chose. Everything else stays in your inbox for you, untouched.',
+    a: 'Only the comments and messages that match the words you chose. Everything else stays in your inbox for you, untouched. And someone who comments “link” ten times gets one DM, not ten.',
+  },
+  {
+    q: 'Can it reply when someone likes my post?',
+    a: 'No. Instagram doesn’t tell apps when someone likes a post, so no tool can reply to a like. Ask people to comment a word like “link” instead, and stilltyping answers that.',
   },
   {
     q: 'What if I would rather answer one myself?',
