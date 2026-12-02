@@ -1,9 +1,19 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Static site served by Cloudflare Workers static assets. Workers Builds
+  // runs `wrangler deploy` on main (which creates the Worker on its first run)
+  // and `wrangler versions upload` for preview branches.
   "name": "stilltyping-landing",
-  "compatibility_date": "2026-11-29",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "npm run build:cloudflare"
+  },
   "assets": {
-    "directory": ".vercel/output/static",
+    "directory": "./dist",
+    // /support is published as support.html: serve it at /support and
+    // redirect /support/ and /support.html there.
+    "html_handling": "auto-trailing-slash",
+    // Missing URLs get dist/404.html with a real 404 status, not the homepage.
     "not_found_handling": "404-page"
   }
 }

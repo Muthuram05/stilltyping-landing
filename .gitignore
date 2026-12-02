@@ -1,6 +1,5 @@
 node_modules/
 .vercel/
-.netlify/
 dist/
 .ssr/
 .env*
@@ -8,3 +7,4 @@ dist/
 *.log
 *.tsbuildinfo
 .DS_Store
+.wrangler/
