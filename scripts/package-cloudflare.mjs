@@ -1,5 +1,5 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
-import { portalUrl } from '../config.mjs'
+import { portalUrl, isCloudflarePreview } from '../config.mjs'
 import { publicPages, unlistedPages } from '../.ssr/entry-server.js'
 
 const source = new URL('../.vercel/output/static/', import.meta.url)
@@ -25,8 +25,7 @@ for (const page of [...publicPages, ...unlistedPages]) {
 const redirects = ['login', 'signup'].map(path => `/${path} ${portalUrl}/${path} 302`)
 await writeFile(new URL('_redirects', output), redirects.join('\n') + '\n')
 
-// Cloudflare Pages sets CF_PAGES_BRANCH; anything other than main is a preview.
-const preview = Boolean(process.env.CF_PAGES_BRANCH) && process.env.CF_PAGES_BRANCH !== 'main'
+const preview = isCloudflarePreview()
 const headers = [
   '/assets/*\n  Cache-Control: public, max-age=31536000, immutable',
   ...unlistedPages.map(page => page.path + '\n  X-Robots-Tag: noindex'),

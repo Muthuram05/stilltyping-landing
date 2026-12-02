@@ -4,7 +4,7 @@ Standalone React + TypeScript + Vite project for the public stilltyping website.
 All source, styles, assets and build configuration live here; this project does
 not depend on the business portal source directory.
 
-Hosted on Cloudflare Pages.
+Hosted on Cloudflare Workers (static assets).
 
 Canonical domain: https://stilltyping.in/.
 
@@ -48,17 +48,19 @@ The production preview is available at http://127.0.0.1:5176/.
 - `package-output.mjs`: prerendered HTML, sitemap, robots and Vercel routing
 - `scripts/preview.mjs`: local preview of the generated Vercel route order
 
-## Deploy to Cloudflare Pages through GitHub
+## Deploy to Cloudflare Workers through GitHub
 
-Connect `admin-stilltyping/stilltyping-landing` to Cloudflare Pages and use
-`main` as the production branch. Deploy from GitHub; do not upload build
-archives manually. Pages project settings:
+`admin-stilltyping/stilltyping-landing` is connected to Cloudflare Workers Builds
+with `main` as the production branch. Deploy from GitHub; do not upload build
+archives manually. `wrangler.jsonc` configures everything:
 
-- Build command: `npm run build:cloudflare`
-- Build output directory: `dist`
-- Environment variable: `NODE_VERSION` = `22.12.0`
-- Domains: `stilltyping.in` (primary) and `www.stilltyping.in`, with `www`
-  redirected to the apex by a Cloudflare redirect rule
+- Worker name: `stilltyping-landing`
+- Build: `npm run build:cloudflare` (run by Wrangler before every deploy)
+- Assets: `dist`, with `/page` served from `page.html` and `404.html` for missing URLs
+- Pushes to `main` run `wrangler deploy`; other branches run `wrangler versions upload`
+  (preview URLs), which only works once `main` has deployed the Worker at least once
+- Domains: add `stilltyping.in` (primary) and `www.stilltyping.in` as custom
+  domains on the Worker, with `www` redirected to the apex by a redirect rule
 
 Run `npm ci`, `npm run build:cloudflare`, and `npm test` before publishing changes.
 The build contains prerendered public pages (`/support` is published as
@@ -80,7 +82,7 @@ changing DNS records. The old Netlify projects have been deleted.
 The repository also has a Vercel integration under `admin-stilltyping`.
 Vercel builds are separate from the Cloudflare deployment. The source still
 supports `npm run build` for the Vercel artifact and local HTTP tests, but the
-production Cloudflare Pages project must use `npm run build:cloudflare`.
+production Worker is built by `npm run build:cloudflare`.
 
 ## SEO and public pages
 
