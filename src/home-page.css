@@ -183,6 +183,10 @@
 .hp-word.st-l-en { font-family: var(--font-display); letter-spacing: -0.05em; }
 .hp-lang { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--body); }
 .hp-lang b { color: var(--ink); font-weight: 800; }
+.hp-also { display: grid; gap: 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
+.hp-also-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hp-pill { padding: 2px 9px; border-radius: 999px; background: var(--lav-50); color: var(--violet-deep); font-weight: 700; }
+.hp-pill-tap { background: transparent; border: 1px dashed var(--lav-200); color: var(--lav-200); }
 
 /* ---------- match types ---------- */
 .hp-match { gap: 14px; }

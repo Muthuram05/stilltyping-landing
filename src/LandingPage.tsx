@@ -10,12 +10,12 @@ import './home-page.css'
    examples are labelled as examples. Keep it that way when the product changes. */
 
 const LANGS = [
-  { word: 'price', name: 'English', native: 'English', cls: 'st-l-en' },
-  { word: 'விலை', name: 'Tamil', native: 'தமிழ்', cls: 'st-l-ta' },
-  { word: 'कीमत', name: 'Hindi', native: 'हिन्दी', cls: 'st-l-hi' },
-  { word: 'വില', name: 'Malayalam', native: 'മലയാളം', cls: 'st-l-ml' },
-  { word: 'ಬೆಲೆ', name: 'Kannada', native: 'ಕನ್ನಡ', cls: 'st-l-kn' },
-  { word: 'ధర', name: 'Telugu', native: 'తెలుగు', cls: 'st-l-te' },
+  { word: 'price', name: 'English', native: 'English', cls: 'st-l-en', also: ['PRICE??', 'price pls 🙏'], tap: ['how much', 'cost'] },
+  { word: 'விலை', name: 'Tamil', native: 'தமிழ்', cls: 'st-l-ta', also: ['விலையை', 'விலைக்கு'], tap: ['evlo', 'எவ்வளவு'] },
+  { word: 'कीमत', name: 'Hindi', native: 'हिन्दी', cls: 'st-l-hi', also: ['क़ीमत'], tap: ['kitne ka', 'दाम'] },
+  { word: 'വില', name: 'Malayalam', native: 'മലയാളം', cls: 'st-l-ml', also: ['വിലയെത്ര'], tap: ['ethra', 'എത്ര'] },
+  { word: 'ಬೆಲೆ', name: 'Kannada', native: 'ಕನ್ನಡ', cls: 'st-l-kn', also: ['ಬೆಲೆಗೆ'], tap: ['eshtu', 'ಎಷ್ಟು'] },
+  { word: 'ధర', name: 'Telugu', native: 'తెలుగు', cls: 'st-l-te', also: ['ధరలు'], tap: ['entha', 'ఎంత'] },
 ]
 
 /* Sections and card groups rise in once, as they come into view, the way the rest of
@@ -112,9 +112,9 @@ const plan = [
   '1,500 replies a month, and a busy reel keeps going to 2,000',
   '5 automations switched on at a time (paused ones don’t count)',
   '1 Instagram account',
-  'Comments and DMs, with public replies',
+  'Comments, DMs, story replies and mentions, with public replies',
   'All six languages',
-  'The tester and the activity log',
+  'Spam control, Try it, overlap warnings and the activity log',
   '+500 replies a month for you and each shop you invite',
 ]
 
@@ -160,7 +160,7 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'Which languages does it understand?',
-    a: 'English, Tamil, Hindi, Malayalam, Kannada and Telugu. Write your keywords in any of them. Capital letters, punctuation and emoji are ignored, and the reply is whatever you write.',
+    a: 'English, Tamil, Hindi, Malayalam, Kannada and Telugu. Tamil, Malayalam, Kannada and Telugu keywords also match words with endings (விலை answers விலையை), spellings that look alike match each other (क़ीमत and कीमत), and one tap adds the usual ways to ask for a price, link, details, delivery, size or order in all six, including Tanglish and Hinglish like “evlo” and “kitne ka”. Capital letters, punctuation and emoji are ignored, and the reply is whatever you write.',
   },
   {
     q: 'How is this different from ManyChat?',
@@ -347,13 +347,17 @@ export function LandingPage() {
         <section className="hp-sec hp-dark" id="languages" aria-labelledby="lang-title">
           <div className="st-wrap">
             <div className="hp-head" data-reveal="">
-              <h2 id="lang-title">Six languages. Your keywords match in all of them.</h2>
-              <p>Capital letters, punctuation and emoji are ignored, and a keyword matches as a whole word. So “link” answers “LINK pls!”, but never “linkedin”.</p>
+              <h2 id="lang-title">Six languages, matched the way people really type them.</h2>
+              <p>Tamil, Malayalam, Kannada and Telugu words still match with an ending on them, so விலை answers விலையை. Spellings that look the same match too, like क़ीमत and कीमत. One tap adds the usual ways people ask in all six, including the ones typed in English letters, like “evlo” and “kitne ka”. And “link” answers “LINK pls!”, never “linkedin”.</p>
             </div>
             <ul className="hp-langs" data-reveal="stagger">
               {LANGS.map(lang => (
                 <li key={lang.name}>
                   <span className={`hp-word ${lang.cls}`}>{lang.word}</span>
+                  <span className="hp-also">
+                    <span className="hp-also-row">also answers {lang.also.map(a => <span key={a} className={`hp-pill ${lang.cls}`}>{a}</span>)}</span>
+                    <span className="hp-also-row">one tap adds {lang.tap.map(a => <span key={a} className={`hp-pill hp-pill-tap ${lang.cls}`}>{a}</span>)}</span>
+                  </span>
                   <span className="hp-lang"><b>{lang.name}</b><span className={lang.cls}>{lang.native}</span></span>
                 </li>
               ))}
