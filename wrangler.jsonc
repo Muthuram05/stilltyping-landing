@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stilltyping-landing",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": ".vercel/output/static",
+    "not_found_handling": "404-page"
+  }
+}
