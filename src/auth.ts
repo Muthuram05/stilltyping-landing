@@ -6,7 +6,7 @@ import { APP_URL } from './Chrome'
    the same site, so the app's cookie comes along (the app allows this origin by CORS). */
 
 /* The live app by default; in development, .env.development.local can set
-   VITE_APP_URL=http://localhost:5174 to test against a local ca-frontend. */
+   VITE_APP_URL=http://localhost:5174 to test against a local stilltyping-frontend. */
 const app = ((import.meta.env.VITE_APP_URL as string | undefined) || APP_URL).replace(/\/$/, '')
 
 export const appLinks = {

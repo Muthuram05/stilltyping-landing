@@ -1,6 +1,6 @@
 # Sign-in: Google first, then Instagram
 
-Built in ca-backend and ca-frontend on branch `google-login`. This site's `/sign-in`
+Built in stilltyping-backend and stilltyping-frontend on branch `google-login`. This site's `/sign-in`
 (noindex, not in the sitemap) only starts it: "Continue with Google" goes to
 `https://automation.stilltyping.in/auth/google`, carrying `?ref=` for invite links.
 
@@ -18,6 +18,6 @@ Built in ca-backend and ca-frontend on branch `google-login`. This site's `/sign
 
 - Google Cloud → Credentials → OAuth client (Web). Authorised redirect URI:
   `<BASE_URL>/auth/google/callback` (BASE_URL is the app's public URL).
-- Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on ca-backend. Without them the
+- Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on stilltyping-backend. Without them the
   button says Google sign-in isn't set up.
 - Everyone signed in today with Instagram only is signed out once and signs in with Google.
