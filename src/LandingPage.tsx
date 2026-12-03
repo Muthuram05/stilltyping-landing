@@ -6,7 +6,7 @@ import { Icon, MetaLogo, type IconName } from './icons'
 import './home-page.css'
 
 /* The homepage. Light, lavender-led, one idea per section, every section built on the
-   same grid and card. Every claim here is checked against ca-backend and ca-frontend;
+   same grid and card. Every claim here is checked against stilltyping-backend and stilltyping-frontend;
    examples are labelled as examples. Keep it that way when the product changes. */
 
 const LANGS = [

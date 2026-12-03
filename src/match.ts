@@ -1,4 +1,4 @@
-/* The keyword matching the product does, ported from ca-backend app/matcher.py so the
+/* The keyword matching the product does, ported from stilltyping-backend app/matcher.py so the
    homepage demo answers exactly what the real automation would.
 
    normalize(): NFKC, lower case, keep letters (L), combining marks (M) and numbers (N),
